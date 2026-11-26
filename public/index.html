@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="Um time local de IA para ajudar com escrita, dados, conhecimento, código e tarefas do dia a dia.">
+  <title>Time de Agentes Local</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Time de Agentes, início">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Time<span class="brand-light"> de Agentes</span></span>
+      </a>
+      <span class="status"><i aria-hidden="true"></i> Rodando localmente</span>
+    </header>
+
+    <main class="main">
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> SEU TIME, NO SEU COMPUTADOR</div>
+        <h1 id="title">Uma boa ideia<br>começa com <em>ajuda.</em></h1>
+        <p class="subtitle">Escreva o que precisa. O coordenador chama o especialista certo, usando um modelo instalado neste computador.</p>
+      </section>
+
+      <section class="team" aria-label="Especialistas disponíveis">
+        <button class="agent-chip selected" type="button" data-specialist="auto" aria-pressed="true"><span class="chip-icon">✳</span> Automático</button>
+        <button class="agent-chip" type="button" data-specialist="pesquisa" aria-pressed="false"><span class="chip-icon">⌕</span> Conhecimento</button>
+        <button class="agent-chip" type="button" data-specialist="escrita" aria-pressed="false"><span class="chip-icon">Aa</span> Escrita</button>
+        <button class="agent-chip" type="button" data-specialist="dados" aria-pressed="false"><span class="chip-icon">▥</span> Dados</button>
+        <button class="agent-chip" type="button" data-specialist="codigo" aria-pressed="false"><span class="chip-icon">&lt;/&gt;</span> Código</button>
+        <button class="agent-chip" type="button" data-specialist="suporte" aria-pressed="false"><span class="chip-icon">↗</span> Suporte</button>
+      </section>
+
+      <section class="workspace" aria-label="Conversa com o time de agentes">
+        <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions text">
+          <div class="welcome-card" id="welcome">
+            <div class="welcome-icon" aria-hidden="true">✳</div>
+            <div>
+              <p class="welcome-title">Olá! Em que posso ajudar?</p>
+              <p class="welcome-copy" id="connection-state">Conferindo a conexão com o modelo local…</p>
+            </div>
+          </div>
+        </div>
+        <form class="composer" id="chat-form">
+          <label class="visually-hidden" for="message">Escreva sua mensagem</label>
+          <textarea id="message" name="message" rows="2" maxlength="4000" placeholder="Escreva sua mensagem…" required></textarea>
+          <div class="composer-bottom">
+            <span class="composer-hint">Até 4.000 caracteres · conversa temporária</span>
+            <button class="send-button" id="send" type="submit"><span>Enviar</span><span aria-hidden="true">↗</span></button>
+          </div>
+        </form>
+      </section>
+
+      <p class="privacy-note"><span aria-hidden="true">◇</span> Depois de baixar o modelo, as mensagens são processadas neste computador. Não envie senhas nem dados sigilosos.</p>
+      <p class="disclaimer" id="status-message" role="status">Sem busca na internet ou ações externas. As respostas podem conter erros; a velocidade depende do seu computador.</p>
+    </main>
+
+    <footer class="footer">
+      <span>Sem cobrança por mensagem. O modelo usa espaço e recursos do seu computador.</span>
+      <span id="model-label">Modelo local: Qwen3 4B</span>
+    </footer>
+  </div>
+</body>
+</html>
