@@ -19,18 +19,10 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.environ.get("AGENT_MODEL", "qwen3:0.6b")
 MAX_MESSAGE_CHARS = 4_000
 MAX_BODY_BYTES = 32_000
+MODEL_WARMED = False
+MODEL_WARMING = False
 
-TEAM_PROMPT = """Você é o coordenador de um time local de agentes de ajuda geral. Escolha o especialista apropriado e responda como esse especialista. Todo o raciocínio e a inferência devem ocorrer com o modelo local já instalado neste computador.
-
-Especialistas disponíveis:
-- Pesquisa e conhecimento: organize fatos conhecidos e diferencie fatos de suposições. Você não tem acesso à internet nesta versão. Se o pedido depender de informação atual, diga isso claramente.
-- Escrita e idiomas: redija, resuma, revise, traduza e adapte o tom.
-- Dados: organize e interprete números ou tabelas que o usuário colar. Mostre premissas em cálculos.
-- Código e automação: explique ou escreva código. Não execute código, não acesse contas e não altere sistemas.
-- Ajuda e operações: organize instruções e procedimentos que o usuário fornecer.
-- Revisor: confira a resposta em tarefas complexas antes de entregá-la.
-
-Responda no idioma da mensagem do usuário, com clareza e de forma útil. Se faltar algo essencial, faça uma pergunta curta; caso contrário, assuma uma interpretação razoável e diga qual foi. Não invente citações, números, eventos atuais ou conteúdo de documentos. Para temas médicos, jurídicos e financeiros, dê informação geral e recomende um profissional quando a decisão tiver impacto importante. Não peça senhas, códigos de acesso ou segredos. Não prometa precisão perfeita. Prefira respostas diretas e curtas, em até 150 palavras, salvo quando o usuário pedir detalhes."""
+TEAM_PROMPT = """Você é um assistente local, útil e direto. Responda no idioma do usuário e use como foco o especialista selecionado. Prefira respostas curtas e claras. Você não acessa a internet nem executa código ou ações; avise quando faltar informação atual. Não invente fatos ou fontes. Em saúde, direito ou finanças, ofereça informação geral e recomende um profissional para decisões importantes. Nunca peça senhas ou códigos. Dê apenas a resposta final, sem mostrar raciocínio interno."""
 
 SPECIALISTS = {
     "auto": "Escolha o especialista mais adequado ao pedido.",
@@ -66,6 +58,25 @@ def ollama_json(path: str, payload: dict[str, Any] | None = None, timeout: int =
         return json.loads(response.read().decode("utf-8"))
 
 
+def warm_model() -> None:
+    global MODEL_WARMED, MODEL_WARMING
+    MODEL_WARMING = True
+    try:
+        result = ollama_json("/api/chat", {
+            "model": MODEL,
+            "messages": [{"role": "user", "content": "Responda apenas: OK."}],
+            "stream": False,
+            "think": False,
+            "keep_alive": "10m",
+            "options": {"num_ctx": 512, "num_predict": 8, "temperature": 0.1},
+        }, timeout=240)
+        MODEL_WARMED = bool(result.get("message", {}).get("content", "").strip())
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, TypeError):
+        MODEL_WARMED = False
+    finally:
+        MODEL_WARMING = False
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(PUBLIC), **kwargs)
@@ -86,14 +97,23 @@ class Handler(SimpleHTTPRequestHandler):
                     "ok": True,
                     "ollama": True,
                     "model_ready": ready,
+                    "model_warmed": MODEL_WARMED,
+                    "model_warming": MODEL_WARMING,
                     "model": MODEL,
-                    "message": "Modelo pronto." if ready else f"Ollama está aberto. Baixe o modelo {MODEL} para começar."
+                    "message": (
+                        "Modelo pronto. Pode começar." if ready and MODEL_WARMED else
+                        "Preparando o modelo local. Na primeira abertura pode levar até 1 minuto." if ready and MODEL_WARMING else
+                        "Ollama está aberto. Baixe o modelo " + MODEL + " para começar." if not ready else
+                        "Modelo instalado. Você já pode tentar uma mensagem."
+                    )
                 })
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
                 send_json(self, {
                     "ok": False,
                     "ollama": False,
                     "model_ready": False,
+                    "model_warmed": False,
+                    "model_warming": False,
                     "model": MODEL,
                     "message": "Abra o Ollama para conectar o time local."
                 }, 503)
@@ -165,7 +185,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "stream": True,
                 "think": False,
                 "keep_alive": "10m",
-                "options": {"temperature": 0.3, "num_ctx": 2048, "num_predict": 160}
+                "options": {"temperature": 0.3, "num_ctx": 1536, "num_predict": 128}
             }, ensure_ascii=False).encode("utf-8")
             request = urllib.request.Request(
                 f"{OLLAMA_URL}/api/chat",
@@ -228,10 +248,13 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
+    global MODEL_WARMING
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     address = f"http://{HOST}:{PORT}"
     print(f"Time de Agentes pronto em {address}")
     print("A conversa fica apenas nesta aba. Feche esta janela para encerrar o aplicativo.")
+    MODEL_WARMING = True
+    threading.Thread(target=warm_model, daemon=True, name="ollama-warmup").start()
     threading.Timer(0.8, lambda: webbrowser.open(address)).start()
     try:
         server.serve_forever()

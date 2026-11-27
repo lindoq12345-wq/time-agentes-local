@@ -18,6 +18,7 @@ function addMessage(text, kind, label) {
     node.append(caption);
   }
   const content = document.createElement("div");
+  content.className = "message-content";
   content.textContent = text;
   node.append(content);
   conversation.append(node);
@@ -29,13 +30,13 @@ async function checkConnection() {
   try {
     const response = await fetch("/api/health");
     const result = await response.json();
-    if (result.model_ready) {
-      connectionState.textContent = `Conectado ao modelo local ${result.model}. Pode começar.`;
-    } else {
-      connectionState.textContent = result.message;
-    }
+    connectionState.textContent = result.message;
+    sendButton.disabled = !result.model_ready || result.model_warming;
+    if (!result.model_ready || result.model_warming) window.setTimeout(checkConnection, 2500);
   } catch {
     connectionState.textContent = "Inicie o Ollama e recarregue esta página.";
+    sendButton.disabled = true;
+    window.setTimeout(checkConnection, 5000);
   }
 }
 
@@ -53,6 +54,7 @@ async function readAgentStream(response, output) {
     if (event.error) throw new Error(event.error);
     if (typeof event.token === "string") {
       answer += event.token;
+      output.parentElement?.classList.remove("pending");
       output.textContent = answer;
       conversation.scrollTop = conversation.scrollHeight;
     }
@@ -95,9 +97,9 @@ form.addEventListener("submit", async (event) => {
   messageInput.value = "";
   sendButton.disabled = true;
   sendButton.querySelector("span:first-child").textContent = "Gerando…";
-  statusMessage.textContent = "A resposta aparecerá aos poucos enquanto o modelo local trabalha.";
+  statusMessage.textContent = "O modelo local está gerando sua resposta; o texto aparece aos poucos.";
 
-  let answerNode = null;
+  const answerNode = addMessage("Preparando o modelo local…", "agent pending", "Time de agentes · aquecendo");
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -108,17 +110,17 @@ form.addEventListener("submit", async (event) => {
       const result = await response.json();
       throw new Error(result.error || "O pedido não foi concluído.");
     }
-    answerNode = addMessage("", "agent", "Time de agentes · resposta local");
     const output = answerNode.lastElementChild;
+    const label = answerNode.querySelector(".message-label");
+    if (label) label.textContent = "Time de agentes · resposta local";
     const result = await readAgentStream(response, output);
     if (!result.answer) throw new Error("O modelo não retornou texto. Tente novamente.");
-    const label = answerNode.querySelector(".message-label");
     if (label && result.model) label.textContent = "Time de agentes · " + result.model;
     history = [...history, { role: "user", content: message }, { role: "assistant", content: result.answer }].slice(-4);
     statusMessage.textContent = "Resposta pronta no seu computador. A conversa não é salva ao fechar esta aba.";
   } catch (error) {
     const message = error instanceof Error ? error.message : "Algo deu errado. Tente novamente.";
-    if (answerNode && !answerNode.lastElementChild?.textContent) answerNode.remove();
+    if (answerNode.lastElementChild?.textContent === "Preparando o modelo local…") answerNode.remove();
     addMessage(message, "agent error", "Aviso");
     statusMessage.textContent = "Confira se o Ollama está aberto e o modelo foi baixado.";
   } finally {
