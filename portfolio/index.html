@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <meta name="description" content="Conheça o Time de Agentes Local: uma interface de IA com Ollama e Qwen3, executada no próprio computador.">
+  <title>Time de Agentes Local — Projeto de portfólio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Time de Agentes Local, início">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>time<span class="brand-light">.local</span></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#rodar">Rodar localmente</a>
+        <a class="nav-github" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="inicio">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> PROJETO OPEN SOURCE · PORTFÓLIO</p>
+          <h1>Um time de IA.<br><em>No seu computador.</em></h1>
+          <p class="lead">Uma interface simples para pedir ajuda a especialistas em escrita, dados, conhecimento, código e suporte — com um modelo local coordenando as respostas.</p>
+          <div class="tech-tags" aria-label="Tecnologias">
+            <span>Python</span><span>Ollama</span><span>Qwen3 0.6B</span><span>HTML · CSS · JS</span>
+          </div>
+          <div class="hero-actions">
+            <a class="button button-dark" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Ver código no GitHub <span aria-hidden="true">↗</span></a>
+            <a class="button button-light" href="#rodar">Como executar <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="small-note">A página está online; a inferência do chat acontece no computador de quem executa o app.</p>
+        </div>
+
+        <div class="preview-wrap" aria-label="Prévia ilustrativa da interface do aplicativo">
+          <div class="preview-label"><span>01 / INTERFACE</span><span>PRÉVIA ILUSTRATIVA</span></div>
+          <div class="chat-preview">
+            <div class="chat-head">
+              <div class="chat-brand"><span class="mini-mark" aria-hidden="true">✳</span><span>Time de Agentes</span></div>
+              <span class="local-badge"><i></i> local</span>
+            </div>
+            <div class="chat-body">
+              <p class="chat-kicker">SEU TIME, NO SEU COMPUTADOR</p>
+              <div class="user-bubble">Pode transformar esses dados em uma explicação clara para minha equipe?</div>
+              <div class="answer">
+                <div class="answer-label"><span>✳</span> COORDENADOR · DADOS</div>
+                <p>Claro. Posso organizar os números, explicar as tendências e destacar as premissas. Cole os dados aqui para começarmos.</p>
+              </div>
+            </div>
+            <div class="chat-composer"><span>Escreva sua mensagem…</span><b aria-hidden="true">↗</b></div>
+          </div>
+          <p class="preview-disclaimer">Prévia visual: o modelo não está conectado nesta página.</p>
+          <div class="float-stamp" aria-hidden="true">IA<br>LOCAL</div>
+        </div>
+      </section>
+
+      <section class="principles" aria-label="Características do projeto">
+        <article><span class="principle-number">01</span><div><h2>Privado por padrão</h2><p>O servidor local aceita conexões do próprio computador. As mensagens não são salvas em banco.</p></div></article>
+        <article><span class="principle-number">02</span><div><h2>Sem API por mensagem</h2><p>O modelo roda pelo Ollama instalado pelo usuário. O computador usa memória, processador e energia.</p></div></article>
+        <article><span class="principle-number">03</span><div><h2>Transparente sobre limites</h2><p>Esta versão não pesquisa na web, não executa código e pode errar. Fatos atuais precisam de fontes recentes.</p></div></article>
+      </section>
+
+      <section class="workflow" id="como-funciona">
+        <div class="section-heading">
+          <p class="eyebrow">UM FLUXO PEQUENO, DE PONTA A PONTA</p>
+          <h2>Você pede.<br><em>O time organiza.</em></h2>
+        </div>
+        <div class="flow-list">
+          <article><span>01</span><div><h3>Escreva o que precisa</h3><p>A conversa é enviada ao serviço Ollama que roda no seu próprio computador.</p></div><b aria-hidden="true">↘</b></article>
+          <article><span>02</span><div><h3>Escolha um especialista</h3><p>Automático, conhecimento, escrita, dados, código ou suporte.</p></div><b aria-hidden="true">↘</b></article>
+          <article><span>03</span><div><h3>Receba uma resposta local</h3><p>Um Qwen3 0.6B instalado por você gera a resposta; não há cinco modelos separados.</p></div><b aria-hidden="true">✳</b></article>
+        </div>
+      </section>
+
+      <section class="run-section" id="rodar">
+        <div class="run-copy">
+          <p class="eyebrow">COMECE EM POUCOS PASSOS</p>
+          <h2>Leve o projeto<br>para sua máquina.</h2>
+          <p>É necessário ter Python e espaço livre para instalar o Ollama e baixar o modelo. O tamanho aproximado do Qwen3 0.6B é 0,5 GB; o espaço total depende da instalação.</p>
+          <a class="text-link" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Abrir repositório e instruções completas <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="terminal" aria-label="Comandos para preparar o modelo">
+          <div class="terminal-bar"><span></span><span></span><span></span><small>TERMINAL</small></div>
+          <div class="terminal-content"><p><span>1</span> Instale o Ollama para Windows</p><p><span>2</span> <code>ollama pull qwen3:0.6b</code></p><p><span>3</span> Abra <code>Iniciar-Time-de-Agentes.bat</code></p><div class="terminal-result"><i></i> A conversa abre em localhost</div></div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div><p class="eyebrow">CÓDIGO ABERTO · EXECUÇÃO LOCAL</p><h2>Simples de conhecer.<br><em>Seu para executar.</em></h2></div>
+        <a class="button button-dark" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Explorar o repositório <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand" href="#inicio"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>time<span class="brand-light">.local</span></span></a><span>Projeto pessoal de portfólio · 2026</span><a href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Código-fonte ↗</a></footer>
+  </div>
+</body>
+</html>

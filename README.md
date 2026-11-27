@@ -1,10 +1,10 @@
 # Time de Agentes Local
 
-Chat web para rodar no próprio computador, com um coordenador e especialistas em conhecimento, escrita, dados, código e suporte. Usa Qwen3 4B pelo Ollama. Depois de baixar o modelo, as conversas são processadas localmente, sem API paga ou hospedagem em nuvem.
+Chat web para rodar no próprio computador, com um coordenador e especialistas em conhecimento, escrita, dados, código e suporte. Usa Qwen3 0.6B pelo Ollama, escolhido para ocupar menos memória. Depois de baixar o modelo, as conversas são processadas localmente, sem API paga ou hospedagem em nuvem.
 
 ## Requisitos de espaço e desempenho
 
-O modelo `qwen3:4b` ocupa aproximadamente 2,5 GB. Reserve cerca de 7 GB para o Ollama e o modelo, além do espaço usado pelo próprio Windows. A velocidade depende da memória e do processador. O app limita o contexto a 8 mil tokens e a resposta a 700 tokens para reduzir o uso de memória.
+O modelo padrão `qwen3:0.6b` ocupa aproximadamente 0,5 GB. Reserve cerca de 2 GB para o Ollama e o modelo, além do espaço usado pelo próprio Windows. Em computadores com 4 GB de RAM, feche outros aplicativos antes de conversar. O app limita o contexto a 2 mil tokens e a resposta a 400 tokens para reduzir o uso de memória. O modelo 4B original continua disponível, mas precisa de mais memória e pode não rodar bem neste computador.
 
 ## Preparar uma vez
 
@@ -13,7 +13,7 @@ O modelo `qwen3:4b` ocupa aproximadamente 2,5 GB. Reserve cerca de 7 GB para o O
 3. Baixe o modelo local:
 
    ```powershell
-   ollama pull qwen3:4b
+   ollama pull qwen3:0.6b
    ```
 
 4. Aguarde o download terminar. Depois disso, o uso do modelo não depende de uma conta de IA paga.

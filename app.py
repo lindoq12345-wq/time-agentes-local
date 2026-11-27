@@ -16,7 +16,7 @@ PUBLIC = ROOT / "public"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("AGENT_APP_PORT", "8000"))
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-MODEL = os.environ.get("AGENT_MODEL", "qwen3:4b")
+MODEL = os.environ.get("AGENT_MODEL", "qwen3:0.6b")
 MAX_MESSAGE_CHARS = 4_000
 MAX_BODY_BYTES = 32_000
 
@@ -142,13 +142,13 @@ class Handler(SimpleHTTPRequestHandler):
         messages: list[dict[str, str]] = [
             {"role": "system", "content": f"{TEAM_PROMPT}\n\nEncaminhamento: {SPECIALISTS[specialist]}"}
         ]
-        for item in history[-8:]:
+        for item in history[-4:]:
             if not isinstance(item, dict):
                 continue
             role = item.get("role")
             content = item.get("content")
-            if role in ("user", "assistant") and isinstance(content, str) and len(content) <= MAX_MESSAGE_CHARS:
-                messages.append({"role": role, "content": content})
+            if role in ("user", "assistant") and isinstance(content, str):
+                messages.append({"role": role, "content": content[-1_200:]})
         messages.append({"role": "user", "content": message})
 
         try:
@@ -157,7 +157,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "messages": messages,
                 "stream": False,
                 "think": False,
-                "options": {"temperature": 0.4, "num_ctx": 8192, "num_predict": 700}
+                "options": {"temperature": 0.4, "num_ctx": 2048, "num_predict": 400}
             }, timeout=300)
             answer = result.get("message", {}).get("content", "").strip()
             if not answer:
@@ -171,7 +171,9 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 send_json(self, {"error": f"Ollama retornou um erro ({error.code}). Confira se o modelo está pronto."}, 502)
             self.log_error("Ollama HTTP %s: %s", error.code, detail[:300])
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except TimeoutError:
+            send_json(self, {"error": "O modelo local demorou para responder. Feche outros aplicativos e tente novamente."}, 504)
+        except (urllib.error.URLError, ConnectionError):
             send_json(self, {"error": "Não consegui conectar ao Ollama. Abra o aplicativo Ollama e tente de novo."}, 503)
         except (json.JSONDecodeError, KeyError, TypeError):
             send_json(self, {"error": "O modelo respondeu em um formato inesperado."}, 502)
