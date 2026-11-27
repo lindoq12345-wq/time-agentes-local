@@ -30,7 +30,7 @@ Especialistas disponíveis:
 - Ajuda e operações: organize instruções e procedimentos que o usuário fornecer.
 - Revisor: confira a resposta em tarefas complexas antes de entregá-la.
 
-Responda no idioma da mensagem do usuário, com clareza e de forma útil. Se faltar algo essencial, faça uma pergunta curta; caso contrário, assuma uma interpretação razoável e diga qual foi. Não invente citações, números, eventos atuais ou conteúdo de documentos. Para temas médicos, jurídicos e financeiros, dê informação geral e recomende um profissional quando a decisão tiver impacto importante. Não peça senhas, códigos de acesso ou segredos. Não prometa precisão perfeita."""
+Responda no idioma da mensagem do usuário, com clareza e de forma útil. Se faltar algo essencial, faça uma pergunta curta; caso contrário, assuma uma interpretação razoável e diga qual foi. Não invente citações, números, eventos atuais ou conteúdo de documentos. Para temas médicos, jurídicos e financeiros, dê informação geral e recomende um profissional quando a decisão tiver impacto importante. Não peça senhas, códigos de acesso ou segredos. Não prometa precisão perfeita. Prefira respostas diretas e curtas, em até 150 palavras, salvo quando o usuário pedir detalhes."""
 
 SPECIALISTS = {
     "auto": "Escolha o especialista mais adequado ao pedido.",
@@ -50,6 +50,12 @@ def send_json(handler: SimpleHTTPRequestHandler, data: dict[str, Any], status: i
     handler.send_header("Cache-Control", "no-store")
     handler.end_headers()
     handler.wfile.write(payload)
+
+
+def send_stream_event(handler: SimpleHTTPRequestHandler, data: dict[str, Any]) -> None:
+    payload = (json.dumps(data, ensure_ascii=False) + "\n").encode("utf-8")
+    handler.wfile.write(payload)
+    handler.wfile.flush()
 
 
 def ollama_json(path: str, payload: dict[str, Any] | None = None, timeout: int = 8) -> dict[str, Any]:
@@ -142,28 +148,57 @@ class Handler(SimpleHTTPRequestHandler):
         messages: list[dict[str, str]] = [
             {"role": "system", "content": f"{TEAM_PROMPT}\n\nEncaminhamento: {SPECIALISTS[specialist]}"}
         ]
-        for item in history[-4:]:
+        for item in history[-2:]:
             if not isinstance(item, dict):
                 continue
             role = item.get("role")
             content = item.get("content")
             if role in ("user", "assistant") and isinstance(content, str):
-                messages.append({"role": role, "content": content[-1_200:]})
+                messages.append({"role": role, "content": content[-700:]})
         messages.append({"role": "user", "content": message})
 
+        stream_started = False
         try:
-            result = ollama_json("/api/chat", {
+            payload = json.dumps({
                 "model": MODEL,
                 "messages": messages,
-                "stream": False,
+                "stream": True,
                 "think": False,
-                "options": {"temperature": 0.4, "num_ctx": 2048, "num_predict": 400}
-            }, timeout=300)
-            answer = result.get("message", {}).get("content", "").strip()
-            if not answer:
-                send_json(self, {"error": "O modelo não retornou uma resposta. Tente novamente."}, 502)
-                return
-            send_json(self, {"answer": answer, "specialist": specialist, "model": MODEL})
+                "keep_alive": "10m",
+                "options": {"temperature": 0.3, "num_ctx": 2048, "num_predict": 160}
+            }, ensure_ascii=False).encode("utf-8")
+            request = urllib.request.Request(
+                f"{OLLAMA_URL}/api/chat",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(request, timeout=180) as response:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Accel-Buffering", "no")
+                self.end_headers()
+                stream_started = True
+                sent_text = False
+                for line in response:
+                    if not line.strip():
+                        continue
+                    event = json.loads(line.decode("utf-8"))
+                    if event.get("error"):
+                        send_stream_event(self, {"error": "O Ollama não conseguiu gerar a resposta. Tente novamente."})
+                        return
+                    piece = event.get("message", {}).get("content", "")
+                    if piece:
+                        send_stream_event(self, {"token": piece})
+                        sent_text = True
+                    if event.get("done"):
+                        if sent_text:
+                            send_stream_event(self, {"done": True, "specialist": specialist, "model": MODEL})
+                        else:
+                            send_stream_event(self, {"error": "O modelo não retornou texto. Tente novamente."})
+                        return
+                if not sent_text:
+                    send_stream_event(self, {"error": "O modelo não retornou texto. Tente novamente."})
         except urllib.error.HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")
             if error.code == 404:
@@ -172,11 +207,20 @@ class Handler(SimpleHTTPRequestHandler):
                 send_json(self, {"error": f"Ollama retornou um erro ({error.code}). Confira se o modelo está pronto."}, 502)
             self.log_error("Ollama HTTP %s: %s", error.code, detail[:300])
         except TimeoutError:
-            send_json(self, {"error": "O modelo local demorou para responder. Feche outros aplicativos e tente novamente."}, 504)
+            if stream_started:
+                send_stream_event(self, {"error": "O modelo demorou demais. Feche outros aplicativos e tente novamente."})
+            else:
+                send_json(self, {"error": "O modelo local demorou para iniciar. Feche outros aplicativos e tente novamente."}, 504)
         except (urllib.error.URLError, ConnectionError):
-            send_json(self, {"error": "Não consegui conectar ao Ollama. Abra o aplicativo Ollama e tente de novo."}, 503)
+            if stream_started:
+                send_stream_event(self, {"error": "A conexão com o Ollama foi interrompida. Tente novamente."})
+            else:
+                send_json(self, {"error": "Não consegui conectar ao Ollama. Abra o aplicativo Ollama e tente de novo."}, 503)
         except (json.JSONDecodeError, KeyError, TypeError):
-            send_json(self, {"error": "O modelo respondeu em um formato inesperado."}, 502)
+            if stream_started:
+                send_stream_event(self, {"error": "O modelo respondeu em um formato inesperado."})
+            else:
+                send_json(self, {"error": "O modelo respondeu em um formato inesperado."}, 502)
 
     def log_message(self, format: str, *args: Any) -> None:
         # Log apenas método e caminho, sem registrar conteúdo da conversa.

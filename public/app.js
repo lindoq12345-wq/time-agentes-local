@@ -39,6 +39,40 @@ async function checkConnection() {
   }
 }
 
+async function readAgentStream(response, output) {
+  if (!response.body) throw new Error("Este navegador não conseguiu abrir a resposta em partes.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let answer = "";
+  let model = "";
+
+  function readLine(line) {
+    if (!line.trim()) return;
+    const event = JSON.parse(line);
+    if (event.error) throw new Error(event.error);
+    if (typeof event.token === "string") {
+      answer += event.token;
+      output.textContent = answer;
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+    if (event.done && typeof event.model === "string") model = event.model;
+  }
+
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    let lineEnd;
+    while ((lineEnd = buffer.indexOf("\n")) !== -1) {
+      readLine(buffer.slice(0, lineEnd));
+      buffer = buffer.slice(lineEnd + 1);
+    }
+    if (done) break;
+  }
+  if (buffer.trim()) readLine(buffer);
+  return { answer, model };
+}
+
 for (const chip of chips) {
   chip.addEventListener("click", () => {
     specialist = chip.dataset.specialist || "auto";
@@ -60,22 +94,31 @@ form.addEventListener("submit", async (event) => {
   addMessage(message, "user");
   messageInput.value = "";
   sendButton.disabled = true;
-  sendButton.querySelector("span:first-child").textContent = "Pensando…";
-  statusMessage.textContent = "O coordenador está chamando o especialista local…";
+  sendButton.querySelector("span:first-child").textContent = "Gerando…";
+  statusMessage.textContent = "A resposta aparecerá aos poucos enquanto o modelo local trabalha.";
 
+  let answerNode = null;
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message, specialist, history })
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "O pedido não foi concluído.");
-    addMessage(result.answer, "agent", "Time de agentes · " + result.model);
-    history = [...history, { role: "user", content: message }, { role: "assistant", content: result.answer }].slice(-8);
+    if (!response.ok) {
+      const result = await response.json();
+      throw new Error(result.error || "O pedido não foi concluído.");
+    }
+    answerNode = addMessage("", "agent", "Time de agentes · resposta local");
+    const output = answerNode.lastElementChild;
+    const result = await readAgentStream(response, output);
+    if (!result.answer) throw new Error("O modelo não retornou texto. Tente novamente.");
+    const label = answerNode.querySelector(".message-label");
+    if (label && result.model) label.textContent = "Time de agentes · " + result.model;
+    history = [...history, { role: "user", content: message }, { role: "assistant", content: result.answer }].slice(-4);
     statusMessage.textContent = "Resposta pronta no seu computador. A conversa não é salva ao fechar esta aba.";
   } catch (error) {
     const message = error instanceof Error ? error.message : "Algo deu errado. Tente novamente.";
+    if (answerNode && !answerNode.lastElementChild?.textContent) answerNode.remove();
     addMessage(message, "agent error", "Aviso");
     statusMessage.textContent = "Confira se o Ollama está aberto e o modelo foi baixado.";
   } finally {

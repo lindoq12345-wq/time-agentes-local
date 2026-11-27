@@ -4,7 +4,7 @@ Chat web para rodar no próprio computador, com um coordenador e especialistas e
 
 ## Requisitos de espaço e desempenho
 
-O modelo padrão `qwen3:0.6b` ocupa aproximadamente 0,5 GB. Reserve cerca de 2 GB para o Ollama e o modelo, além do espaço usado pelo próprio Windows. Em computadores com 4 GB de RAM, feche outros aplicativos antes de conversar. O app limita o contexto a 2 mil tokens e a resposta a 400 tokens para reduzir o uso de memória. O modelo 4B original continua disponível, mas precisa de mais memória e pode não rodar bem neste computador.
+O modelo padrão `qwen3:0.6b` ocupa aproximadamente 0,5 GB. Reserve cerca de 2 GB para o Ollama e o modelo, além do espaço usado pelo próprio Windows. Em computadores com 4 GB de RAM, feche outros aplicativos antes de conversar. O app limita o contexto a 2 mil tokens e a resposta a 160 tokens para reduzir a espera e o uso de memória. As respostas aparecem em partes enquanto são geradas; o modelo fica carregado por até 10 minutos entre mensagens para evitar recarregamentos repetidos. O modelo 4B original continua disponível, mas precisa de mais memória e pode não rodar bem neste computador.
 
 ## Preparar uma vez
 
@@ -43,6 +43,7 @@ python app.py
 - `app.py`: servidor local e conexão com Ollama.
 - `public/`: interface do chat.
 - `Iniciar-Time-de-Agentes.bat`: atalho para abrir o app.
+- `portfolio/`: página pública de apresentação e botão de download do ZIP do repositório.
 
 ## Fontes oficiais
 
