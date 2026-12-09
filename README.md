@@ -1,3 +1,9 @@
+# Local Agent Team
+
+Web chat that runs on your own computer: a coordinator plus specialist roles in research, writing, data, code and support. Powered by Qwen3 0.6B via Ollama — chosen to use little memory. Once the model is downloaded, conversations are processed locally: no paid API, no cloud.
+
+🇧🇷 Versão em português abaixo.
+
 # Time de Agentes Local
 
 Chat web para rodar no próprio computador, com um coordenador e especialistas em conhecimento, escrita, dados, código e suporte. Usa Qwen3 0.6B pelo Ollama, escolhido para ocupar menos memória. Depois de baixar o modelo, as conversas são processadas localmente, sem API paga ou hospedagem em nuvem.
