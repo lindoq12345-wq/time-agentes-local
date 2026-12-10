@@ -41,7 +41,7 @@
             <a class="button button-primary" href="https://github.com/lindoq12345-wq/time-agentes-local/archive/refs/heads/main.zip">Baixar aplicativo <span aria-hidden="true">↓</span></a>
             <a class="button button-quiet" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Ver código <span aria-hidden="true">↗</span></a>
           </div>
-          <p class="small-note">O ZIP contém o código-fonte, não um instalador .exe. Requer Ollama e Python; o guia está no pacote.</p>
+          <p class="small-note">O ZIP contém o aplicativo e o instalador. Na primeira execução ele baixa o Ollama e o modelo (precisa de internet); não é um instalador .exe. Versão 1.0.0 — guia completo no pacote (INSTALACAO.md).</p>
         </div>
 
         <div class="preview-wrap" aria-label="Prévia ilustrativa da interface do aplicativo">
@@ -84,16 +84,25 @@
         </div>
       </section>
 
+      <section class="workflow" id="escritorio" aria-label="Escritório 3D do time">
+        <div class="section-heading">
+          <p class="eyebrow">VISUALIZAÇÃO 3D INCLUÍDA NO PACOTE</p>
+          <h2>Veja o time<br><em>trabalhando.</em></h2>
+        </div>
+        <p>O pacote inclui o Escritório 3D dos Agentes: a Muse na mesa de gerente e os agentes nas suas estações, cada um com a tarefa atual e o progresso. Depois de instalar, abra o chat e clique em “Ver escritório 3D”, ou acesse <code>http://127.0.0.1:8000/escritorio-3d.html</code> com o aplicativo rodando.</p>
+        <p class="small-note">O escritório 3D é uma visualização: os botões de tarefa e reunião lá dentro são simulados e ainda não controlam os agentes de verdade.</p>
+      </section>
+
       <section class="run-section" id="rodar">
         <div class="run-copy">
           <p class="eyebrow">COMECE EM POUCOS PASSOS</p>
           <h2>Leve o projeto<br>para sua máquina.</h2>
-          <p>É necessário ter Python e espaço livre para instalar o Ollama e baixar o modelo. O tamanho aproximado do Qwen3 0.6B é 0,5 GB; o espaço total depende da instalação.</p>
+          <p>O instalador confere Python e Ollama e baixa o que falta. Reserve cerca de 2 GB livres; o modelo Qwen3 0.6B ocupa aproximadamente 0,5 GB.</p>
           <a class="text-link" href="https://github.com/lindoq12345-wq/time-agentes-local" target="_blank" rel="noreferrer">Abrir repositório e instruções completas <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="terminal" aria-label="Comandos para preparar o modelo">
+        <div class="terminal" aria-label="Passos para instalar o aplicativo">
           <div class="terminal-bar"><span></span><span></span><span></span><small>TERMINAL</small></div>
-          <div class="terminal-content"><p><span>1</span> Instale o Ollama para Windows</p><p><span>2</span> <code>ollama pull qwen3:0.6b</code></p><p><span>3</span> Abra <code>Iniciar-Time-de-Agentes.bat</code></p><div class="terminal-result"><i></i> A conversa abre em localhost</div></div>
+          <div class="terminal-content"><p><span>1</span> Baixe o ZIP e extraia a pasta</p><p><span>2</span> Dois cliques em <code>Instalar-Time-de-Agentes.bat</code></p><p><span>3</span> O instalador baixa o modelo e abre o chat</p><div class="terminal-result"><i></i> A conversa abre em localhost</div></div>
         </div>
       </section>
 
