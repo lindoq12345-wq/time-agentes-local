@@ -56,6 +56,8 @@ button, textarea { font: inherit; }
 h1 { margin: 19px 0 15px; font-size: clamp(43px, 7vw, 65px); line-height: .99; letter-spacing: -.065em; font-weight: 590; }
 h1 em { color: var(--green); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 .subtitle { max-width: 480px; margin: 0 auto; color: #a6b0a7; font-size: 14px; line-height: 1.7; }
+.office-cta { margin: 18px auto 0; }
+.office-note { max-width: 480px; margin: 10px auto 0; color: var(--subtle); font-size: 10px; line-height: 1.65; }
 .team { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 29px auto 19px; }
 .agent-chip { padding: 8px 12px; border: 1px solid #2a352e; border-radius: 999px; background: rgb(255 255 255 / 2%); color: #b2bcb3; font-size: 11px; cursor: pointer; transition: border-color .15s, color .15s, background .15s, transform .15s; }
 .agent-chip:hover { border-color: #617561; color: var(--green); transform: translateY(-1px); }

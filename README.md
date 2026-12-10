@@ -16,7 +16,7 @@ Versão atual: **v1.0.0** (veja o [CHANGELOG.md](CHANGELOG.md)).
 2. Extraia o ZIP para uma pasta, por exemplo `C:\Time-de-Agentes`.
 3. Dê dois cliques em `Instalar-Time-de-Agentes.bat` e siga as mensagens na tela.
 
-O instalador confere Python e Ollama, baixa o que falta, baixa o modelo `qwen3:0.6b`, cria um atalho na Área de Trabalho e abre o aplicativo no navegador. Depois disso, é só usar o atalho **Time de Agentes**. O guia completo, com solução de problemas e desinstalação, está em [INSTALACAO.md](INSTALACAO.md).
+O instalador confere Python e Ollama, baixa o que falta, baixa o modelo `qwen3:0.6b`, cria um atalho na Área de Trabalho e abre o aplicativo no navegador. Depois disso, é só usar o atalho **Time de Agentes**. O pacote inclui também o escritório 3D do time: no chat, clique em **Ver escritório 3D** (ou abra `http://127.0.0.1:8000/escritorio-3d.html`). É uma visualização — os botões de tarefa e reunião são simulados e ainda não controlam os agentes de verdade. O guia completo, com solução de problemas e desinstalação, está em [INSTALACAO.md](INSTALACAO.md).
 
 ## Requisitos de espaço e desempenho
 
@@ -57,7 +57,7 @@ python app.py
 ## Arquivos
 
 - `app.py`: servidor local e conexão com Ollama.
-- `public/`: interface do chat.
+- `public/`: interface do chat e o escritório 3D do time (`escritorio-3d.html` — visualização incluída no pacote).
 - `Instalar-Time-de-Agentes.bat` + `Instalar-Time-de-Agentes.ps1`: instalador v1.0.0.
 - `Iniciar-Time-de-Agentes.bat`: atalho para abrir o app.
 - `INSTALACAO.md`: guia de instalação, solução de problemas e desinstalação.

@@ -31,6 +31,12 @@ O instalador, em ordem:
 
 Depois disso, para abrir o aplicativo, use o atalho **Time de Agentes** da Área de Trabalho. Pode rodar o instalador de novo sem problema: os passos já concluídos são pulados.
 
+## Escritório 3D
+
+O pacote inclui o Escritório 3D dos Agentes: a Muse na mesa de gerente e os agentes nas suas estações, cada um com a tarefa atual e o progresso. Para abrir, com o aplicativo rodando, clique em **Ver escritório 3D** no chat ou acesse `http://127.0.0.1:8000/escritorio-3d.html` no navegador.
+
+O escritório 3D é uma **visualização**: os botões de tarefa e reunião lá dentro são simulados e ainda não controlam os agentes de verdade.
+
 ## Instalação manual (alternativa)
 
 Se preferir fazer passo a passo, o guia está no [README.md](README.md) (seção "Instalação manual").
@@ -38,7 +44,7 @@ Se preferir fazer passo a passo, o guia está no [README.md](README.md) (seção
 ## O que está incluído
 
 - `app.py` — servidor local (só usa a biblioteca padrão do Python) e conexão com o Ollama.
-- `public/` — interface do chat (escolha de especialista, respostas em partes).
+- `public/` — interface do chat (escolha de especialista, respostas em partes) e o escritório 3D do time (`public/escritorio-3d.html`).
 - `Instalar-Time-de-Agentes.bat` + `Instalar-Time-de-Agentes.ps1` — instalador v1.0.0.
 - `Iniciar-Time-de-Agentes.bat` — atalho para abrir o aplicativo depois de instalado.
 - `portfolio/` — página de apresentação do projeto.
@@ -52,6 +58,7 @@ Se preferir fazer passo a passo, o guia está no [README.md](README.md) (seção
 - O servidor aceita conexões só deste computador (`127.0.0.1`).
 - As conversas **não são salvas**: o histórico fica só na memória da aba aberta.
 - Os especialistas são papéis do coordenador usando uma chamada por mensagem; não são cinco modelos distintos.
+- O escritório 3D é uma visualização: os botões de tarefa e reunião são simulados e ainda não controlam os agentes de verdade.
 - A primeira abertura pode levar até 1 minuto para aquecer o modelo.
 - O aplicativo não cobra por mensagem, mas usa energia, memória e processador do computador.
 
